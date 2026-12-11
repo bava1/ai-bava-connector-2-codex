@@ -2,7 +2,7 @@
 
 ## Согласованное решение
 
-Вариант B предусматривает новую оболочку Electron + React и выборочный перенос backend-компонентов Coder 2 версии 0.4.7. Целевая платформа — Windows x64. Renderer использует TypeScript, React, MUI и Vite. Main работает на Node.js в Electron. Для упаковки предусмотрен Electron Builder. В исходном Coder интерфейс реализован на HTML, CSS и DOM-модулях TypeScript. Новая оболочка и перечисленные ниже связи пока существуют как проектное решение.
+Вариант B предусматривает новую оболочку Electron + React и выборочный перенос backend-компонентов Coder 2 версии 0.4.7. Целевая платформа — Windows x64. Renderer использует TypeScript, React, MUI и Vite. Main работает на Node.js в Electron. Для упаковки предусмотрен Electron Builder. В исходном Coder интерфейс реализован на HTML, CSS и DOM-модулях TypeScript. В 0.1.0 реализованы [оболочка и сервис OpenRouter](src/connector/). Описание gateway относится к будущей серии.
 
 В серии 0.1.x Test Chat передаёт запрос через типизированный Preload в Main. Main разрешает идентификатор модели через каталог и реестр, получает ключ соответствующего провайдера, запускает транспорт и возвращает события текста, завершения, ошибки и доступного usage. Отмена адресуется конкретному запросу. Состояние соединений и активных запросов принадлежит Main. Для серии 0.2.x к этому же пути добавится входящий HTTP-обработчик. Renderer отвечает за отображение и действия пользователя.
 
@@ -18,7 +18,7 @@
 | [Provider IPC](src/backend/app/ipc/handlers/provider-ipc.cts), [проверка IPC](src/backend/app/ipc/ipc-validation.cts), [контракты](src/shared/contracts/provider-api.cts) | Перенести узкие операции и проверки. Исключить общий DesktopState и остановку агентных запусков при смене ключа. |
 | [Тесты провайдеров](test/ai-provider.test.cjs), [тесты NVIDIA](test/nvidia-provider.test.cjs), [Windows packaging](electron-builder.yml) | Переносить сценарии по мере подключения модулей. Использовать конфигурацию упаковки как образец с собственной идентичностью продукта, путями и ресурсами. |
 
-[Создание сервисов Coder](src/backend/app/bootstrap/services.cts) связывает провайдер с AgentCore, CodingManager и ProjectChat. В Connector потребуется собственная сборка сервисов. AgentCore, CodingManager, Workspace Tools, исполнение системных команд, ProjectChat, Explorer, approvals, Undo/Diff и агентный цикл остаются в исходном продукте.
+[Создание сервисов Coder](src/backend/app/bootstrap/services.cts) связывает провайдер с AgentCore, CodingManager и ProjectChat. В Connector используется отдельный ConnectorService. AgentCore, CodingManager, Workspace Tools, исполнение системных команд, ProjectChat, Explorer, approvals, Undo/Diff и агентный цикл остаются в исходном продукте.
 
 ## Данные и будущий API
 

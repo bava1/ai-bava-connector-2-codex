@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { NvidiaKeyStatus } from '../../../shared/contracts/desktop-api.cjs';
+import type { NvidiaKeyStatus } from '../../../shared/types/provider-store.cjs';
 import { ChatError } from '../contract/llm-provider.cjs';
 import { isBuiltinProviderId, isProviderId, normalizeApiKey, providers } from '../index.cjs';
 import type { ProviderId } from '../index.cjs';
@@ -26,7 +26,7 @@ export class NvidiaKeyStore {
     private readonly providerName = 'NVIDIA',
   ) {
     this.unavailable = `Protected storage is unavailable. The ${providerName} API key cannot be used or saved.`;
-    this.unreadable = `The saved ${providerName} API key could not be read. Replace it in Settings.`;
+    this.unreadable = `The saved ${providerName} API key could not be read. Replace it in Provider & Model Manager.`;
   }
 
   private async available(): Promise<boolean> {

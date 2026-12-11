@@ -141,9 +141,9 @@ export function httpError(providerName: string, status: number, info: ProviderEr
       'provider_quota',
     );
   }
-  if (status === 401) return new ChatError(`${providerName} rejected the API key. Check Settings and your ${providerName} account.`, 'provider_auth');
-  if (status === 403) return new ChatError(`${providerName} rejected the API key or model access. Check Settings and your ${providerName} account.`, 'provider_auth');
-  if (status === 404) return new ChatError(`The selected ${providerName} model is unavailable. Choose another model in Settings.`, 'provider_unavailable');
+  if (status === 401) return new ChatError(`${providerName} rejected the API key. Check your saved key and your ${providerName} account.`, 'provider_auth');
+  if (status === 403) return new ChatError(`${providerName} rejected the API key or model access. Check your saved key and your ${providerName} account.`, 'provider_auth');
+  if (status === 404) return new ChatError(`The selected ${providerName} model is unavailable. Choose another model in Provider & Model Manager.`, 'provider_unavailable');
   if (status === 408 || status === 504) return new ChatError(`${providerName} timed out. Try again.`, 'provider_timeout');
   if (status === 429) {
     if (reason === 'rpm_limit') {
@@ -161,7 +161,7 @@ export function httpError(providerName: string, status: number, info: ProviderEr
       /(?:model|endpoint).{0,50}(?:does not support|not supported|not compatible)|(?:tool calling|vision).{0,30}not supported/i.test(message);
     const diagnostic = sanitizeProviderDiagnostic(message, key);
     return new ChatError((unsupported
-      ? `${providerName} does not support this model or mode. Choose a compatible model in Settings.`
+      ? `${providerName} does not support this model or mode. Choose a compatible model in Provider & Model Manager.`
       : `${providerName} rejected the request parameters (HTTP ${status}).`) +
       (diagnostic ? ' ' + diagnostic : ''), unsupported ? 'provider_incompatible_model' : 'provider_invalid_request');
   }

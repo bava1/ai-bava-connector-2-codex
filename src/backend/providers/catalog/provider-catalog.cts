@@ -45,7 +45,7 @@ export const providers: Record<BuiltinProviderId, ProviderConfig> = {
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     modelsEndpoint: 'https://openrouter.ai/api/v1/models',
     authCheckEndpoint: 'https://openrouter.ai/api/v1/auth/key',
-    headers: { 'X-Title': 'AI-Bava-Coder-2' },
+    headers: { 'X-Title': 'AI Bava Connector' },
     builtin: true,
   },
 };

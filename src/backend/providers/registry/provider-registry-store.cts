@@ -9,7 +9,7 @@ import {
   providerPresets,
   providers as builtinProviders,
 } from '../index.cjs';
-import type { AddProviderInput, ProviderSummary } from '../../../shared/contracts/desktop-api.cjs';
+import type { AddProviderInput, ProviderSummary } from '../../../shared/types/provider-store.cjs';
 import { ChatError, isRecord } from '../contract/llm-provider.cjs';
 
 export interface StoredProviderEntry {
@@ -40,7 +40,7 @@ export function toProviderConfig(entry: StoredProviderEntry): ProviderConfig {
     baseUrl: entry.baseUrl,
     endpoint: `${entry.baseUrl}/chat/completions`,
     modelsEndpoint: `${entry.baseUrl}/models`,
-    headers: { 'X-Title': 'AI-Bava-Coder-2' },
+    headers: { 'X-Title': 'AI Bava Connector' },
     builtin: false,
     presetId: entry.presetId,
   };

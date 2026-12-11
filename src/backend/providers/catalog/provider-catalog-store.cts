@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { ModelSpec, ProviderId } from '../index.cjs';
 import { aiModelLabels, aiModels, isProviderId, isValidModelId, modelSpec, modelSpecs, providerOfModel, selectWorkspaceModel } from '../index.cjs';
-import type { ProviderConnectionStatus, ProviderModelEntry } from '../../../shared/contracts/desktop-api.cjs';
+import type { ProviderConnectionStatus, ProviderModelEntry } from '../../../shared/types/provider-store.cjs';
 import { isRecord } from '../contract/llm-provider.cjs';
 
 interface StoredCatalog {

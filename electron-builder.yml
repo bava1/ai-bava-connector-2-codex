@@ -1,29 +1,19 @@
-appId: com.bavastudio.aibavacoder2
+appId: com.bavaagents.connector
+productName: AI Bava Connector
 asar: true
-buildNumber: "45"
-buildVersion: "0.4.7.0"
 directories:
-  output: release/0.4.7
+  output: release
 files:
-  - dist/**/*
-  - build/icon.ico
+  - dist/connector/*.cjs
+  - dist/backend/providers/**/*.cjs
+  - dist/shared/types/provider.cjs
+  - dist/shared/utils/*.cjs
+  - dist/ui/**/*
 win:
-  icon: build/icon.ico
+  icon: build/connector.ico
   signExecutable: false
   target:
-    - target: nsis
-      arch: x64
     - target: portable
       arch: x64
-nsis:
-  artifactName: ${productName}-Setup-0.4.7.${ext}
-  uninstallDisplayName: ${productName} 0.4.7
-  oneClick: true
-  perMachine: false
-  createStartMenuShortcut: true
-  createDesktopShortcut: false
-  deleteAppDataOnUninstall: false
-  installerIcon: build/icon.ico
-  uninstallerIcon: build/icon.ico
 portable:
-  artifactName: ${productName}-Portable-0.4.7.${ext}
+  artifactName: AI-Bava-Connector-0.1.0.exe
