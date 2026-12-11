@@ -21,8 +21,10 @@ export {
 
 export const providerSlugPattern = /^[a-z][a-z0-9-]{1,31}$/;
 
+const geminiBaseUrl = 'https://generativelanguage.googleapis.com/v1beta/openai';
+
 export const providerPresets: readonly ProviderPreset[] = [
-  { id: 'gemini', name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', placeholder: 'AIza...' },
+  { id: 'gemini', name: 'Google Gemini', baseUrl: geminiBaseUrl, placeholder: 'AIza...' },
   { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', placeholder: 'sk-...' },
   { id: 'groq', name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', placeholder: 'gsk_...' },
   { id: 'mistral', name: 'Mistral AI', baseUrl: 'https://api.mistral.ai/v1', placeholder: 'Mistral API key' },
@@ -30,9 +32,15 @@ export const providerPresets: readonly ProviderPreset[] = [
 ];
 
 export const providers: Record<BuiltinProviderId, ProviderConfig> = {
+  gemini: {
+    id: 'gemini', name: 'Google Gemini', builtin: true,
+    baseUrl: geminiBaseUrl,
+    endpoint: geminiBaseUrl + '/chat/completions',
+    modelsEndpoint: geminiBaseUrl + '/models',
+  },
   nvidia: {
     id: 'nvidia',
-    name: 'NVIDIA',
+    name: 'NVIDIA NIM',
     baseUrl: 'https://integrate.api.nvidia.com/v1',
     endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
     modelsEndpoint: 'https://integrate.api.nvidia.com/v1/models',
@@ -62,7 +70,7 @@ export function normalizeProviderBaseUrl(rawUrl: string): string {
     throw new ChatError('Provider Base URL must use HTTPS without credentials or query parameters.');
   }
   const host = parsed.hostname.toLowerCase();
-  if (!host || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local')) {
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.local')) {
     throw new ChatError('Enter a public HTTPS provider hostname.');
   }
   let pathname = parsed.pathname.replace(/\/+$/, '');
@@ -150,7 +158,7 @@ export function isProviderId(value: unknown): value is ProviderId {
 }
 
 export function isBuiltinProviderId(value: unknown): value is BuiltinProviderId {
-  return value === 'nvidia' || value === 'openrouter';
+  return providerIds.some(id => id === value);
 }
 
 export function isValidModelId(value: unknown): value is AiModel {

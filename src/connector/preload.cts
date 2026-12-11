@@ -3,6 +3,11 @@ import type { ConnectorApi } from './contract.cjs';
 
 const api: ConnectorApi = {
   state: () => ipcRenderer.invoke('connector:state'),
+  switchProvider: id => ipcRenderer.invoke('connector:provider', id),
+  configure: (input, edit) => ipcRenderer.invoke('connector:configure', input, edit),
+  removeProvider: () => ipcRenderer.invoke('connector:remove-provider'),
+  addModel: (id, name) => ipcRenderer.invoke('connector:model-add', id, name),
+  enableModel: (id, enabled) => ipcRenderer.invoke('connector:model-enable', id, enabled),
   saveKey: key => ipcRenderer.invoke('connector:save', key),
   removeKey: () => ipcRenderer.invoke('connector:remove'),
   refresh: () => ipcRenderer.invoke('connector:refresh'),

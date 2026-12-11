@@ -10,7 +10,7 @@ async function smoke() {
   const profile = await mkdtemp(join(tmpdir(), 'bava-portable-'));
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  const executable = join(__dirname, '../release/AI-Bava-Connector-0.1.0.exe');
+  const executable = join(__dirname, '../release/AI-Bava-Connector-' + require('../package.json').version + '.exe');
   const child = spawn(executable, ['--user-data-dir='+profile,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0'], {env, windowsHide:true});
   const exit = new Promise((resolve,reject) => { child.once('error',reject); child.once('exit',resolve); });
   let browser;
@@ -38,6 +38,13 @@ async function smoke() {
     assert.equal(state.saved,false);
     assert.equal(state.selected,'');
     assert.equal(state.endpoint,'https://openrouter.ai/api/v1/chat/completions');
+    await page.getByText(require('../package.json').version,{exact:true}).waitFor();
+    assert.deepEqual(state.providers.map(p => p.id).sort(), ['gemini','nvidia','openrouter']);
+    await page.getByRole('button',{name:'Google Gemini',exact:true}).click();
+    await page.getByLabel('Google Gemini API key').waitFor();
+    await page.getByRole('button',{name:'Manage models',exact:true}).click();
+    await page.getByRole('dialog').getByLabel('Exact model ID').waitFor();
+    await page.getByRole('button',{name:'Done',exact:true}).click();
     console.log('Portable x64: header, provider manager, masked key, model picker, Test Chat and preload IPC verified.');
     await page.close();
     const code = await Promise.race([exit, delay(12000,'timeout',{ref:false})]);

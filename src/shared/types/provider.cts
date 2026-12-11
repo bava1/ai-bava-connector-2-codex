@@ -1,4 +1,4 @@
-export const providerIds = ['nvidia', 'openrouter'] as const;
+export const providerIds = ['nvidia', 'openrouter', 'gemini'] as const;
 export type BuiltinProviderId = (typeof providerIds)[number];
 export type ProviderId = string;
 export type AiModel = string;
@@ -30,6 +30,9 @@ export interface ModelSpec {
   tools: boolean;
   vision: boolean;
   free?: boolean;
+  displayName?: string;
+  reportedFeatures?: string[];
+  pricing?: { prompt: number; completion: number };
   contextLength?: number;
   maxOutputTokens?: number;
   outputTokenParameter?: 'max_tokens' | 'max_completion_tokens';

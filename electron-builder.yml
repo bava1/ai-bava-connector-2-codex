@@ -16,4 +16,4 @@ win:
     - target: portable
       arch: x64
 portable:
-  artifactName: AI-Bava-Connector-0.1.0.exe
+  artifactName: AI-Bava-Connector-${version}.exe

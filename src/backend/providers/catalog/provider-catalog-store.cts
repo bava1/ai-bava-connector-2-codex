@@ -22,6 +22,9 @@ function parseEntry(raw: unknown): ModelSpec | undefined {
     apiModel: raw.apiModel,
     provider: raw.provider,
     label: raw.label,
+    ...(typeof raw.displayName === 'string' && { displayName: raw.displayName }),
+    ...(isRecord(raw.pricing) && typeof raw.pricing.prompt === 'number' && typeof raw.pricing.completion === 'number' && { pricing: { prompt: raw.pricing.prompt, completion: raw.pricing.completion } }),
+    ...(Array.isArray(raw.reportedFeatures) && { reportedFeatures: raw.reportedFeatures.filter((v): v is string => typeof v === 'string') }),
     tools: raw.tools,
     vision: raw.vision,
     ...(typeof raw.free === 'boolean' ? { free: raw.free } : {}),
@@ -149,7 +152,7 @@ export class ProviderCatalogStore {
   connections(activeProviderIds: readonly ProviderId[] = [...new Set(['nvidia', 'openrouter', ...Object.keys(this.data.providers)])]): Record<string, ProviderConnectionStatus> {
     const summarize = (providerId: ProviderId): ProviderConnectionStatus => {
       const entry = this.data.providers[providerId];
-      if (!entry) return null;
+      if (!Object.hasOwn(this.data.providers, providerId) || !entry) return null;
       return {
         checkedAt: entry.checkedAt,
         total: entry.models.length,

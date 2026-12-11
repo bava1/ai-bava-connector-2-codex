@@ -5,7 +5,7 @@ import Send from '@mui/icons-material/ArrowUpwardRounded';
 import Stop from '@mui/icons-material/StopRounded';
 import type { ChatResult, Message, Model } from '../contract.cjs';
 
-export function TestChat({model, enabled, onBusy}: { model?: Model; enabled: boolean; onBusy: (busy: boolean) => void }) {
+export function TestChat({provider, model, enabled, onBusy}: { provider: string; model?: Model; enabled: boolean; onBusy: (busy: boolean) => void }) {
   const [history, setHistory] = useState<Message[]>([]);
   const [partial, setPartial] = useState('');
   const [draft, setDraft] = useState('');
@@ -45,12 +45,12 @@ export function TestChat({model, enabled, onBusy}: { model?: Model; enabled: boo
   }
   function clear() { setHistory([]); setMs(undefined); setUsage(undefined); setStatus('Idle'); setError(''); setDraft(''); }
   return <section className="chat"><div className="row"><h2>Test Chat</h2><Button size="small" disabled={running || (!history.length && !draft)} onClick={clear}>Clear chat</Button></div>
-    <div className="panel chat-panel"><div className="chat-head"><Chat fontSize="small"/><strong>OpenRouter</strong><span> / </span><code>{model?.id.slice(11) || 'No model selected'}</code></div>
+    <div className="panel chat-panel"><div className="chat-head"><Chat fontSize="small"/><strong>{provider}</strong><span> / </span><code>{model?.apiModel || 'No model selected'}</code></div>
     <div className="feed">{!history.length && <div className="empty"><Chat/><h3>{model ? 'Start a conversation' : 'Choose a model to start'}</h3><small>{model ? 'Send a message to test the selected model.' : 'Select a model in the provider manager.'}</small></div>}
-    {history.map((m,i) => <article key={i} className={m.role}><small>{m.role === 'user' ? 'You' : 'OpenRouter'}</small><p>{m.content}</p></article>)}
-    {partial && <article><small>OpenRouter</small><p>{partial}</p></article>}{error && <Alert severity="error">{error}</Alert>}<div ref={end}/></div>
+    {history.map((m,i) => <article key={i} className={m.role}><small>{m.role === 'user' ? 'You' : provider}</small><p>{m.content}</p></article>)}
+    {partial && <article><small>{provider}</small><p>{partial}</p></article>}{error && <Alert severity="error">{error}</Alert>}<div ref={end}/></div>
     <div className="composer"><TextField fullWidth multiline minRows={2} maxRows={5} size="small" label="Message" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && e.ctrlKey) {e.preventDefault(); void send();} }}/>
     <div className="row"><small role="status">{status}{ms !== undefined && ' · ' + (ms/1000).toFixed(1) + ' s'}</small>{running ? <Button variant="outlined" startIcon={<Stop/>} onClick={stop}>Stop</Button> : <Button variant="contained" disableElevation startIcon={<Send/>} disabled={!enabled || !draft.trim()} onClick={send}>Send</Button>}</div>
-    {ms !== undefined && <small>Tokens · {usage?.totalTokens !== undefined ? usage.totalTokens + ' total' : 'Total unavailable'}{usage?.inputTokens !== undefined && ' · ' + usage.inputTokens + ' input'}{usage?.outputTokens !== undefined && ' · ' + usage.outputTokens + ' output'}</small>}</div>
+    {ms !== undefined && <small>Tokens · {usage?.totalTokens !== undefined ? usage.totalTokens + ' total' : 'Total unavailable'}{usage?.inputTokens !== undefined && ' · ' + usage.inputTokens + ' input'}{usage?.outputTokens !== undefined && ' · ' + usage.outputTokens + ' output'}{usage?.cachedTokens !== undefined && ' · ' + usage.cachedTokens + ' cached'}{provider === 'OpenRouter' && usage?.costUsd !== undefined && ' · USD ' + usage.costUsd}</small>}</div>
     </div></section>;
 }

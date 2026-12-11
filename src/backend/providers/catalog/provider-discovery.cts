@@ -87,26 +87,30 @@ export async function testProviderConnection(
     if (!isRecord(item) || typeof item.id !== 'string') continue;
     const rawId = item.id.trim();
     if (!rawId || rawId === 'openrouter/auto') continue;
-    const id = providerId === 'nvidia' ? rawId : `${providerId}:${rawId}`;
+    const id = providerId === 'nvidia' && /^[^:/]+\//.test(rawId) ? rawId : `${providerId}:${rawId}`;
     if (!isValidModelId(id)) continue;
 
+    const displayName = [item.display_name, item.name].find((v): v is string => typeof v === 'string' && Boolean(v.trim())) ?? rawId;
     const topProvider = isRecord(item.top_provider) ? item.top_provider : undefined;
     const contextLength = positiveTokens(item.context_length) ?? positiveTokens(item.context_window) ??
       positiveTokens(item.max_context_length) ?? positiveTokens(item.inputTokenLimit) ?? positiveTokens(topProvider?.context_length);
     const maxOutputTokens = positiveTokens(item.max_completion_tokens) ?? positiveTokens(item.max_output_tokens) ??
       positiveTokens(item.outputTokenLimit) ?? positiveTokens(topProvider?.max_completion_tokens);
-    const limits = { ...(contextLength && { contextLength }), ...(maxOutputTokens && { maxOutputTokens }) };
+    const reportedFeatures: string[] = [];
+    if (Array.isArray(item.supported_parameters) && item.supported_parameters.includes('tools')) reportedFeatures.push('Tools');
+    if (isRecord(item.architecture) && Array.isArray(item.architecture.input_modalities) && item.architecture.input_modalities.includes('image')) reportedFeatures.push('Image input');
+    const limits = { reportedFeatures, ...(contextLength && { contextLength }), ...(maxOutputTokens && { maxOutputTokens }) };
 
     if (providerId === 'nvidia') {
       const builtin = modelSpecs[id];
       if (builtin) {
-        seen.set(id, { ...builtin, ...limits });
+        seen.set(id, { ...builtin, displayName, ...limits });
         continue;
       }
       if (/embed|rerank|bge-|nv-embed/i.test(rawId)) continue;
       seen.set(id, {
         id,
-        apiModel: rawId,
+        apiModel: rawId, displayName,
         provider: 'nvidia',
         label: `${rawId} (NVIDIA)`,
         tools: true,
@@ -124,6 +128,11 @@ export async function testProviderConnection(
     if (/(?:embed|embedding|rerank|bge-|nv-embed|whisper|tts-|dall-e|imagen|veo-|moderation|text-moderation|realtime)/i.test(rawId) && outputs.length === 0) continue;
 
     const pricing = isRecord(item.pricing) ? item.pricing : undefined;
+    const rate = (v: unknown) => (typeof v === 'number' || typeof v === 'string' && v.trim()) &&
+      Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : undefined;
+    const prompt = rate(pricing?.prompt);
+    const completion = rate(pricing?.completion);
+    const rates = providerId === 'openrouter' && prompt !== undefined && completion !== undefined ? { prompt, completion } : undefined;
     const free = rawId.endsWith(':free') || (Boolean(pricing) && isZeroPrice(pricing?.prompt) && isZeroPrice(pricing?.completion));
     const params = Array.isArray(item.supported_parameters) ? item.supported_parameters : undefined;
     const tools = params ? params.includes('tools') : providerId !== 'openrouter' && !/^(?:o1-mini|o1-preview)$/i.test(rawId);
@@ -135,7 +144,8 @@ export async function testProviderConnection(
     const tags = [free ? 'Free' : '', tools ? 'Tools' : 'Chat', vision ? 'Vision' : ''].filter(Boolean).join(' · ');
     seen.set(id, {
       id,
-      apiModel: rawId,
+      apiModel: rawId, displayName,
+      ...(rates && { pricing: rates }),
       provider: providerId,
       label: `${title} (${provider.name}${tags ? ` · ${tags}` : ''})`,
       tools,

@@ -31,6 +31,11 @@ async function start() {
     });
   }
   handle('state', 0, () => service.state());
+  handle('provider', 1, id => service.switchProvider(id));
+  handle('configure', 2, (input, edit) => service.configure(input, edit));
+  handle('remove-provider', 0, () => service.removeProvider());
+  handle('model-add', 2, (id, name) => service.addModel(id, name));
+  handle('model-enable', 2, (id, enabled) => service.enableModel(id, enabled));
   handle('save', 1, key => {
     if (typeof key !== 'string') throw new ChatError('Invalid key.');
     return service.changeKey(key);

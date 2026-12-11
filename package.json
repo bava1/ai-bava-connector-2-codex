@@ -1,7 +1,7 @@
 {
   "name": "ai-bava-connector",
   "productName": "AI Bava Connector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop LLM connection manager and streaming test chat",
   "author": "AI BavaAgents",
   "private": true,

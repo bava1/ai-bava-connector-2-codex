@@ -122,8 +122,7 @@ export class ProviderRegistryStore {
 
   list(): ProviderConfig[] {
     return [
-      { ...builtinProviders.nvidia, builtin: true },
-      { ...builtinProviders.openrouter, builtin: true },
+      ...Object.values(builtinProviders),
       ...this.custom.map(toProviderConfig),
     ];
   }
@@ -175,6 +174,19 @@ export class ProviderRegistryStore {
       const nextCustom = [...this.custom, entry];
       await this.persist(nextCustom);
       return toProviderConfig(entry);
+    });
+  }
+
+  edit(id: string, name: string, baseUrl: string): Promise<void> {
+    return this.update(async () => {
+      const current = this.custom.find(entry => entry.id === id);
+      if (!current) throw new ChatError('Select a custom provider.');
+      const cleanName = validateProviderName(name);
+      if (this.list().some(item => item.id !== id && item.name.toLowerCase() === cleanName.toLowerCase())) {
+        throw new ChatError('Provider name already exists.');
+      }
+      const updated = { ...current, name: cleanName, baseUrl: normalizeProviderBaseUrl(baseUrl) };
+      await this.persist(this.custom.map(entry => entry.id === id ? updated : entry));
     });
   }
 
